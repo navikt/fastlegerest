@@ -71,8 +71,11 @@ class AdresseregisterClient(
                         Tjeneste(
                             aktiv = wsService.isActive ?: false,
                             herId = herId,
-                            navn = wsService.name,
-                            visningsnavn = wsService.displayName ?: wsService.name,
+                            navn = withLocationDescription(wsService.name, wsService.locationDescription),
+                            visningsnavn = withLocationDescription(
+                                wsService.displayName ?: wsService.name,
+                                wsService.locationDescription,
+                            ),
                         )
                     }
                 },
@@ -128,6 +131,13 @@ class AdresseregisterClient(
         }
         return postnummer.toString()
     }
+
+    private fun withLocationDescription(name: String, locationDescription: String?) =
+        locationDescription
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { "$name ($it)" }
+            ?: name
 
     companion object {
         private val log = LoggerFactory.getLogger(AdresseregisterClient::class.java)

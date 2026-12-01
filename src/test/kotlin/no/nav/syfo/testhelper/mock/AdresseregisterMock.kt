@@ -17,6 +17,7 @@ import no.nav.syfo.testhelper.UserConstants.PARENT_HER_ID_WITH_INACTIVE_BEHANDLE
 import no.nav.syfo.testhelper.UserConstants.TJENESTE_HER_ID
 import no.nav.syfo.testhelper.UserConstants.TJENESTE_HER_ID_INACTIVE
 import no.nav.syfo.testhelper.UserConstants.TJENESTE_NAVN
+import no.nav.syfo.testhelper.UserConstants.TJENESTE_STEDSBESKRIVELSE
 import no.nav.syfo.testhelper.UserConstants.TJENESTE_VISNINGSNAVN
 import no.nhn.register.certificatedetails.WSArrayOfCertificateDetails
 import no.nhn.register.certificatedetails.WSCertificateDetails
@@ -56,6 +57,7 @@ val wsTjeneste = WSService()
     .withHerId(TJENESTE_HER_ID)
     .withName(TJENESTE_NAVN)
     .withDisplayName(TJENESTE_VISNINGSNAVN)
+    .withLocationDescription(TJENESTE_STEDSBESKRIVELSE)
 
 val wsTjenesteInactive = WSService()
     .withActive(false)
