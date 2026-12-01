@@ -114,8 +114,14 @@ class FastlegeSystemApiTest {
                 val tjeneste = behandlerKontor.tjenester[0]
                 assertTrue(tjeneste.aktiv)
                 assertEquals(UserConstants.TJENESTE_HER_ID, tjeneste.herId)
-                assertEquals(UserConstants.TJENESTE_NAVN, tjeneste.navn)
-                assertEquals(UserConstants.TJENESTE_VISNINGSNAVN, tjeneste.visningsnavn)
+                assertEquals(
+                    "${UserConstants.TJENESTE_NAVN} (${UserConstants.TJENESTE_STEDSBESKRIVELSE})",
+                    tjeneste.navn,
+                )
+                assertEquals(
+                    "${UserConstants.TJENESTE_VISNINGSNAVN} (${UserConstants.TJENESTE_STEDSBESKRIVELSE})",
+                    tjeneste.visningsnavn,
+                )
             }
         }
 
@@ -138,6 +144,7 @@ class FastlegeSystemApiTest {
                 assertEquals(2, behandlerKontor.tjenester.size)
                 assertTrue(behandlerKontor.tjenester[0].aktiv)
                 assertFalse(behandlerKontor.tjenester[1].aktiv)
+                assertEquals(UserConstants.TJENESTE_NAVN, behandlerKontor.tjenester[1].navn)
             }
         }
     }

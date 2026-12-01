@@ -53,6 +53,7 @@ object UserConstants {
     const val TJENESTE_HER_ID_INACTIVE = 4322
     const val TJENESTE_NAVN = "Tjenesten"
     const val TJENESTE_VISNINGSNAVN = "Tjenesten visningsnavn"
+    const val TJENESTE_STEDSBESKRIVELSE = "2. etasje"
     const val PARENT_HER_ID_WITH_INACTIVE_BEHANDLER = 9877
 
     const val JWT_AZP = "syfomodiaperson"
