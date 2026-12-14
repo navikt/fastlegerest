@@ -20,7 +20,7 @@ val logbackVersion = "1.6.8"
 val logstashEncoderVersion = "9.0"
 val micrometerRegistryVersion = "1.18.0"
 val mockkVersion = "1.14.13"
-val nimbusjosejwtVersion = "10.11"
+val nimbusjosejwtVersion = "10.11.1"
 val redisEmbeddedVersion = "0.7.3"
 val syfotjenesterVersion = "1.2022.09.09-14.42-5356e2174b6c"
 
