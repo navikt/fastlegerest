@@ -26,22 +26,24 @@ class AzureAdMock {
     private val port = getRandomPort()
     val url = "http://localhost:$port"
 
-    private val azureAdTokenResponse = AzureAdTokenResponse(
-        access_token = "token",
-        expires_in = 3600,
-        token_type = "type",
-    )
+    private val azureAdTokenResponse =
+        AzureAdTokenResponse(
+            access_token = "token",
+            expires_in = 3600,
+            token_type = "type",
+        )
 
     val name = "azuread"
-    val server = embeddedServer(
-        factory = Netty,
-        port = port,
-    ) {
-        installContentNegotiation()
-        routing {
-            post {
-                call.respond(azureAdTokenResponse)
+    val server =
+        embeddedServer(
+            factory = Netty,
+            port = port,
+        ) {
+            installContentNegotiation()
+            routing {
+                post {
+                    call.respond(azureAdTokenResponse)
+                }
             }
         }
-    }
 }

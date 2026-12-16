@@ -18,27 +18,32 @@ fun Route.registerFastlegeAzureADApi(
     route(FASTLEGE_PATH) {
         get {
             val callId = getCallId()
-            val token = getBearerHeader()
-                ?: throw IllegalArgumentException("No Authorization header supplied when getting fastlege, callID=$callId")
-            val requestedPersonIdent = getPersonIdentHeader()?.let { personIdent ->
-                PersonIdent(personIdent)
-            } ?: throw IllegalArgumentException("No PersonIdent supplied")
+            val token =
+                getBearerHeader()
+                    ?: throw IllegalArgumentException("No Authorization header supplied when getting fastlege, callID=$callId")
+            val requestedPersonIdent =
+                getPersonIdentHeader()?.let { personIdent ->
+                    PersonIdent(personIdent)
+                } ?: throw IllegalArgumentException("No PersonIdent supplied")
 
             if (!tilgangkontrollClient.hasAccess(callId, requestedPersonIdent, token)) {
                 throw HarIkkeTilgang()
             }
 
-            val fastlege = fastlegeService.hentBrukersFastlege(requestedPersonIdent)
-                ?: throw FastlegeIkkeFunnet()
+            val fastlege =
+                fastlegeService.hentBrukersFastlege(requestedPersonIdent)
+                    ?: throw FastlegeIkkeFunnet()
             call.respond(fastlege)
         }
         get("/fastleger") {
             val callId = getCallId()
-            val token = getBearerHeader()
-                ?: throw IllegalArgumentException("No Authorization header supplied when getting fastlege, callID=$callId")
-            val requestedPersonIdent = getPersonIdentHeader()?.let { personIdent ->
-                PersonIdent(personIdent)
-            } ?: throw IllegalArgumentException("No PersonIdent supplied")
+            val token =
+                getBearerHeader()
+                    ?: throw IllegalArgumentException("No Authorization header supplied when getting fastlege, callID=$callId")
+            val requestedPersonIdent =
+                getPersonIdentHeader()?.let { personIdent ->
+                    PersonIdent(personIdent)
+                } ?: throw IllegalArgumentException("No PersonIdent supplied")
 
             if (!tilgangkontrollClient.hasAccess(callId, requestedPersonIdent, token)) {
                 throw HarIkkeTilgang()
@@ -51,18 +56,21 @@ fun Route.registerFastlegeAzureADApi(
     route(POPULASJON_FASTLEGE_PATH) {
         get {
             val callId = getCallId()
-            val token = getBearerHeader()
-                ?: throw IllegalArgumentException("No Authorization header supplied to when getting fastlege, callID=$callId")
-            val requestedPersonident = getPersonIdentHeader()?.let { personident ->
-                PersonIdent(personident)
-            } ?: throw IllegalArgumentException("No Personident supplied")
+            val token =
+                getBearerHeader()
+                    ?: throw IllegalArgumentException("No Authorization header supplied to when getting fastlege, callID=$callId")
+            val requestedPersonident =
+                getPersonIdentHeader()?.let { personident ->
+                    PersonIdent(personident)
+                } ?: throw IllegalArgumentException("No Personident supplied")
 
             if (!tilgangkontrollClient.hasPopulasjonAccess(callId, requestedPersonident, token)) {
                 throw HarIkkeTilgang()
             }
 
-            val fastlege = fastlegeService.hentBrukersFastlege(requestedPersonident)
-                ?: throw FastlegeIkkeFunnet()
+            val fastlege =
+                fastlegeService.hentBrukersFastlege(requestedPersonident)
+                    ?: throw FastlegeIkkeFunnet()
             call.respond(fastlege)
         }
     }

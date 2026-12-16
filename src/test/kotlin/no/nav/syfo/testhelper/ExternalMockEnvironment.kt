@@ -14,17 +14,19 @@ class ExternalMockEnvironment {
     val fastlegeMock = FastlegeMock()
     val adresseregisterMock = AdresseregisterMock()
 
-    val externalApplicationMockMap = hashMapOf(
-        azureAdMock.name to azureAdMock.server,
-        pdlMock.name to pdlMock.server,
-        tilgangskontrollMock.name to tilgangskontrollMock.server,
-    )
+    val externalApplicationMockMap =
+        hashMapOf(
+            azureAdMock.name to azureAdMock.server,
+            pdlMock.name to pdlMock.server,
+            tilgangskontrollMock.name to tilgangskontrollMock.server,
+        )
 
-    val environment = testEnvironment(
-        azureTokenEndpoint = azureAdMock.url,
-        pdlUrl = pdlMock.url,
-        istilgangskontrollUrl = tilgangskontrollMock.url,
-    )
+    val environment =
+        testEnvironment(
+            azureTokenEndpoint = azureAdMock.url,
+            pdlUrl = pdlMock.url,
+            istilgangskontrollUrl = tilgangskontrollMock.url,
+        )
 
     val wellKnownInternalAzureAD = wellKnownInternalAzureAD()
     lateinit var valkeyCache: ValkeyStore

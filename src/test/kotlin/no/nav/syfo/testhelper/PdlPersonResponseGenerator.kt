@@ -12,14 +12,14 @@ fun generatePdlPersonNavn(): PdlPersonNavn {
     )
 }
 
-fun generatePdlHentPerson(
-    pdlPersonNavn: PdlPersonNavn?
-): PdlHentPerson {
+fun generatePdlHentPerson(pdlPersonNavn: PdlPersonNavn?): PdlHentPerson {
     return PdlHentPerson(
-        hentPerson = PdlPerson(
-            navn = listOf(
-                pdlPersonNavn ?: generatePdlPersonNavn()
+        hentPerson =
+            PdlPerson(
+                navn =
+                    listOf(
+                        pdlPersonNavn ?: generatePdlPersonNavn()
+                    )
             )
-        )
     )
 }

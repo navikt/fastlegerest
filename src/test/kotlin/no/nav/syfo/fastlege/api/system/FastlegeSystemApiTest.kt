@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class FastlegeSystemApiTest {
-
     private val externalMockEnvironment = ExternalMockEnvironment.getInstance()
 
     private fun ApplicationTestBuilder.setupApiAndClient(): HttpClient {
@@ -32,24 +31,27 @@ class FastlegeSystemApiTest {
                 externalMockEnvironment = externalMockEnvironment,
             )
         }
-        val client = createClient {
-            install(ContentNegotiation) {
-                jackson { configure() }
+        val client =
+            createClient {
+                install(ContentNegotiation) {
+                    jackson { configure() }
+                }
             }
-        }
         return client
     }
 
-    private val validToken = generateJWTSystem(
-        externalMockEnvironment.environment.azure.appClientId,
-        externalMockEnvironment.wellKnownInternalAzureAD.issuer,
-        azp = testIsdialogmeldingClientId,
-    )
-    private val invalidToken = generateJWTSystem(
-        externalMockEnvironment.environment.azure.appClientId,
-        externalMockEnvironment.wellKnownInternalAzureAD.issuer,
-        azp = testSyfomodiapersonClientId,
-    )
+    private val validToken =
+        generateJWTSystem(
+            externalMockEnvironment.environment.azure.appClientId,
+            externalMockEnvironment.wellKnownInternalAzureAD.issuer,
+            azp = TEST_ISDIALOGMELDING_CLIENT_ID,
+        )
+    private val invalidToken =
+        generateJWTSystem(
+            externalMockEnvironment.environment.azure.appClientId,
+            externalMockEnvironment.wellKnownInternalAzureAD.issuer,
+            azp = TEST_SYFOMODIAPERSON_CLIENT_ID,
+        )
     private val fastlegeSystemPath = "$SYSTEM_PATH/fastlege/aktiv/personident"
     private val vikarSystemPath = "$SYSTEM_PATH/fastlege/vikar/personident"
     private val behandlereSystemPath = "$SYSTEM_PATH/$PARENT_HER_ID/behandlere"
@@ -62,10 +64,11 @@ class FastlegeSystemApiTest {
         fun `should return fastlege`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(fastlegeSystemPath) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, UserConstants.FASTLEGEOPPSLAG_PERSON_ID)
-                }
+                val response =
+                    client.get(fastlegeSystemPath) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, UserConstants.FASTLEGEOPPSLAG_PERSON_ID)
+                    }
                 assertEquals(HttpStatusCode.OK, response.status)
 
                 val fastlege = response.body<Fastlege>()
@@ -78,10 +81,11 @@ class FastlegeSystemApiTest {
         fun `should return vikar`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(vikarSystemPath) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, UserConstants.FASTLEGEOPPSLAG_PERSON_ID)
-                }
+                val response =
+                    client.get(vikarSystemPath) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, UserConstants.FASTLEGEOPPSLAG_PERSON_ID)
+                    }
                 assertEquals(HttpStatusCode.OK, response.status)
 
                 val fastlege = response.body<Fastlege>()
@@ -94,9 +98,10 @@ class FastlegeSystemApiTest {
         fun `should return list of behandlere for kontor`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(behandlereSystemPath) {
-                    bearerAuth(validToken)
-                }
+                val response =
+                    client.get(behandlereSystemPath) {
+                        bearerAuth(validToken)
+                    }
                 assertEquals(HttpStatusCode.OK, response.status)
 
                 val behandlerKontor = response.body<BehandlerKontor>()
@@ -129,9 +134,10 @@ class FastlegeSystemApiTest {
         fun `should return list of behandlere for kontor when some are inactive`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(behandlereSystemPathInactive) {
-                    bearerAuth(validToken)
-                }
+                val response =
+                    client.get(behandlereSystemPathInactive) {
+                        bearerAuth(validToken)
+                    }
                 assertEquals(HttpStatusCode.OK, response.status)
 
                 val behandlerKontor = response.body<BehandlerKontor>()
@@ -156,10 +162,11 @@ class FastlegeSystemApiTest {
         fun `no fastlege`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(fastlegeSystemPath) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, UserConstants.ARBEIDSTAKER_PERSONIDENT_NO_FASTLEGE.value)
-                }
+                val response =
+                    client.get(fastlegeSystemPath) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, UserConstants.ARBEIDSTAKER_PERSONIDENT_NO_FASTLEGE.value)
+                    }
                 assertEquals(HttpStatusCode.NotFound, response.status)
                 assertEquals("Fant ikke aktiv fastlege", response.body<String>())
             }
@@ -169,10 +176,11 @@ class FastlegeSystemApiTest {
         fun `no fastlegevikar`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(vikarSystemPath) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, UserConstants.ARBEIDSTAKER_PERSONIDENT_NO_FASTLEGE.value)
-                }
+                val response =
+                    client.get(vikarSystemPath) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, UserConstants.ARBEIDSTAKER_PERSONIDENT_NO_FASTLEGE.value)
+                    }
                 assertEquals(HttpStatusCode.NotFound, response.status)
                 assertEquals("Fant ikke fastlegevikar", response.body<String>())
             }
@@ -182,10 +190,11 @@ class FastlegeSystemApiTest {
         fun `token from app with no access`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(fastlegeSystemPath) {
-                    bearerAuth(invalidToken)
-                    header(NAV_PERSONIDENT_HEADER, ARBEIDSTAKER_PERSONIDENT.value)
-                }
+                val response =
+                    client.get(fastlegeSystemPath) {
+                        bearerAuth(invalidToken)
+                        header(NAV_PERSONIDENT_HEADER, ARBEIDSTAKER_PERSONIDENT.value)
+                    }
                 assertEquals(HttpStatusCode.Forbidden, response.status)
                 assertEquals(
                     "Consumer with clientId=syfomodiaperson-client-id is denied access to API",
@@ -198,10 +207,11 @@ class FastlegeSystemApiTest {
         fun `invalid fnr`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(fastlegeSystemPath) {
-                    bearerAuth(invalidToken)
-                    header(NAV_PERSONIDENT_HEADER, "123")
-                }
+                val response =
+                    client.get(fastlegeSystemPath) {
+                        bearerAuth(invalidToken)
+                        header(NAV_PERSONIDENT_HEADER, "123")
+                    }
                 assertEquals(HttpStatusCode.BadRequest, response.status)
                 assertEquals("Value is not a valid PersonIdentNumber", response.body<String>())
             }
@@ -211,9 +221,10 @@ class FastlegeSystemApiTest {
         fun `no fnr`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(fastlegeSystemPath) {
-                    bearerAuth(invalidToken)
-                }
+                val response =
+                    client.get(fastlegeSystemPath) {
+                        bearerAuth(invalidToken)
+                    }
                 assertEquals(HttpStatusCode.BadRequest, response.status)
                 assertEquals("No PersonIdent supplied", response.body<String>())
             }

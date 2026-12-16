@@ -16,9 +16,7 @@ class FastlegeService(
     private val adresseregisterClient: AdresseregisterClient,
     private val cache: ValkeyStore,
 ) {
-    suspend fun hentBrukersFastleger(
-        personIdent: PersonIdent,
-    ): List<Fastlege> =
+    suspend fun hentBrukersFastleger(personIdent: PersonIdent): List<Fastlege> =
         try {
             val cacheKey = "fastleger-$personIdent"
             val cachedValue = cache.getListObject<Fastlege>(cacheKey)
@@ -30,12 +28,13 @@ class FastlegeService(
                 val pasient = toPasient(personIdent, maybePerson)
                 fastlegeClient.hentBrukersFastleger(personIdent).map { fastlege ->
                     fastlege.copy(
-                        pasient = Pasient(
-                            fnr = personIdent.value,
-                            fornavn = pasient?.fornavn ?: "",
-                            mellomnavn = pasient?.mellomnavn,
-                            etternavn = pasient?.etternavn ?: "",
-                        ),
+                        pasient =
+                            Pasient(
+                                fnr = personIdent.value,
+                                fornavn = pasient?.fornavn ?: "",
+                                mellomnavn = pasient?.mellomnavn,
+                                etternavn = pasient?.etternavn ?: "",
+                            ),
                         foreldreEnhetHerId = hentForeldreEnhetHerId(fastlege.herId),
                     )
                 }.also {
@@ -48,26 +47,19 @@ class FastlegeService(
             throw e
         }
 
-    suspend fun hentBrukersFastlege(
-        personIdent: PersonIdent,
-    ): Fastlege? {
+    suspend fun hentBrukersFastlege(personIdent: PersonIdent): Fastlege? {
         return hentBrukersFastleger(
             personIdent = personIdent,
         ).aktiv()
     }
 
-    suspend fun hentBrukersFastlegevikar(
-        personIdent: PersonIdent,
-    ): Fastlege? {
+    suspend fun hentBrukersFastlegevikar(personIdent: PersonIdent): Fastlege? {
         return hentBrukersFastleger(
             personIdent = personIdent,
         ).vikar()
     }
 
-    fun hentBehandlerKontor(
-        kontorHerId: Int,
-    ): BehandlerKontor? =
-        adresseregisterClient.hentBehandlerKontor(kontorHerId)
+    fun hentBehandlerKontor(kontorHerId: Int): BehandlerKontor? = adresseregisterClient.hentBehandlerKontor(kontorHerId)
 
     private fun toPasient(
         personIdent: PersonIdent,
@@ -85,9 +77,7 @@ class FastlegeService(
         }
     }
 
-    private fun hentForeldreEnhetHerId(
-        fastlegeHerId: Int?,
-    ): Int? {
+    private fun hentForeldreEnhetHerId(fastlegeHerId: Int?): Int? {
         return fastlegeHerId?.let { herId ->
             adresseregisterClient.hentPraksisInfoForFastlege(
                 herId = herId,

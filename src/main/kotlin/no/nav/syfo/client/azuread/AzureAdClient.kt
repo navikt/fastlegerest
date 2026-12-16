@@ -32,17 +32,18 @@ class AzureAdClient(
             cachedToken
         } else {
             val scope = "api://$scopeClientId/.default"
-            val azureAdTokenResponse = getAccessToken(
-                Parameters.build {
-                    append("client_id", azureEnvironment.appClientId)
-                    append("client_secret", azureEnvironment.appClientSecret)
-                    append("client_assertion_type", "urn:ietf:params:oauth:grant-type:jwt-bearer")
-                    append("grant_type", "urn:ietf:params:oauth:grant-type:jwt-bearer")
-                    append("assertion", token)
-                    append("scope", scope)
-                    append("requested_token_use", "on_behalf_of")
-                }
-            )
+            val azureAdTokenResponse =
+                getAccessToken(
+                    Parameters.build {
+                        append("client_id", azureEnvironment.appClientId)
+                        append("client_secret", azureEnvironment.appClientSecret)
+                        append("client_assertion_type", "urn:ietf:params:oauth:grant-type:jwt-bearer")
+                        append("grant_type", "urn:ietf:params:oauth:grant-type:jwt-bearer")
+                        append("assertion", token)
+                        append("scope", scope)
+                        append("requested_token_use", "on_behalf_of")
+                    }
+                )
 
             azureAdTokenResponse?.toAzureAdToken()?.also {
                 COUNT_CALL_AZUREAD_TOKEN_SYSTEM_CACHE_MISS.increment()
@@ -58,14 +59,15 @@ class AzureAdClient(
             COUNT_CALL_AZUREAD_TOKEN_SYSTEM_CACHE_HIT.increment()
             cachedToken
         } else {
-            val azureAdTokenResponse = getAccessToken(
-                Parameters.build {
-                    append("client_id", azureEnvironment.appClientId)
-                    append("client_secret", azureEnvironment.appClientSecret)
-                    append("grant_type", "client_credentials")
-                    append("scope", "api://$scopeClientId/.default")
-                }
-            )
+            val azureAdTokenResponse =
+                getAccessToken(
+                    Parameters.build {
+                        append("client_id", azureEnvironment.appClientId)
+                        append("client_secret", azureEnvironment.appClientSecret)
+                        append("grant_type", "client_credentials")
+                        append("scope", "api://$scopeClientId/.default")
+                    }
+                )
             azureAdTokenResponse?.toAzureAdToken()?.also {
                 COUNT_CALL_AZUREAD_TOKEN_SYSTEM_CACHE_MISS.increment()
                 cache.setObject(cacheKey, it, 3600)
@@ -73,14 +75,13 @@ class AzureAdClient(
         }
     }
 
-    private suspend fun getAccessToken(
-        formParameters: Parameters,
-    ): AzureAdTokenResponse? {
+    private suspend fun getAccessToken(formParameters: Parameters): AzureAdTokenResponse? {
         return try {
-            val response: HttpResponse = httpClient.post(azureEnvironment.openidConfigTokenEndpoint) {
-                accept(ContentType.Application.Json)
-                setBody(FormDataContent(formParameters))
-            }
+            val response: HttpResponse =
+                httpClient.post(azureEnvironment.openidConfigTokenEndpoint) {
+                    accept(ContentType.Application.Json)
+                    setBody(FormDataContent(formParameters))
+                }
             response.body<AzureAdTokenResponse>()
         } catch (e: ClientRequestException) {
             handleUnexpectedResponseException(e)
@@ -91,9 +92,7 @@ class AzureAdClient(
         }
     }
 
-    private fun handleUnexpectedResponseException(
-        responseException: ResponseException,
-    ) {
+    private fun handleUnexpectedResponseException(responseException: ResponseException) {
         log.error(
             "Error while requesting AzureAdAccessToken with statusCode=${responseException.response.status.value}",
             responseException

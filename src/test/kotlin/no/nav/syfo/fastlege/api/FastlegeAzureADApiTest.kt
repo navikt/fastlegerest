@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class FastlegeAzureADApiTest {
-
     private val externalMockEnvironment = ExternalMockEnvironment.getInstance()
 
     private fun ApplicationTestBuilder.setupApiAndClient(): HttpClient {
@@ -32,19 +31,21 @@ class FastlegeAzureADApiTest {
                 externalMockEnvironment = externalMockEnvironment,
             )
         }
-        val client = createClient {
-            install(ContentNegotiation) {
-                jackson { configure() }
+        val client =
+            createClient {
+                install(ContentNegotiation) {
+                    jackson { configure() }
+                }
             }
-        }
         return client
     }
 
-    private val validToken = generateJWTNavIdent(
-        externalMockEnvironment.environment.azure.appClientId,
-        externalMockEnvironment.wellKnownInternalAzureAD.issuer,
-        VEILEDER_IDENT,
-    )
+    private val validToken =
+        generateJWTNavIdent(
+            externalMockEnvironment.environment.azure.appClientId,
+            externalMockEnvironment.wellKnownInternalAzureAD.issuer,
+            VEILEDER_IDENT,
+        )
 
     @Nested
     @DisplayName("Happy path")
@@ -53,10 +54,11 @@ class FastlegeAzureADApiTest {
         fun `should return fastlege`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(FASTLEGE_PATH) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, FASTLEGEOPPSLAG_PERSON_ID)
-                }
+                val response =
+                    client.get(FASTLEGE_PATH) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, FASTLEGEOPPSLAG_PERSON_ID)
+                    }
                 assertEquals(HttpStatusCode.OK, response.status)
 
                 val fastlege = response.body<Fastlege>()
@@ -69,10 +71,11 @@ class FastlegeAzureADApiTest {
         fun `should return fastlege for innbygger via populasjon-api`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(POPULASJON_FASTLEGE_PATH) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, FASTLEGEOPPSLAG_PERSON_ID)
-                }
+                val response =
+                    client.get(POPULASJON_FASTLEGE_PATH) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, FASTLEGEOPPSLAG_PERSON_ID)
+                    }
                 assertEquals(HttpStatusCode.OK, response.status)
 
                 val fastlege = response.body<Fastlege>()
@@ -85,10 +88,11 @@ class FastlegeAzureADApiTest {
         fun `should return fastlege when both fastlege and vikar`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(FASTLEGE_PATH) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, FASTLEGEOPPSLAG_PERSON_ID)
-                }
+                val response =
+                    client.get(FASTLEGE_PATH) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, FASTLEGEOPPSLAG_PERSON_ID)
+                    }
                 assertEquals(HttpStatusCode.OK, response.status)
 
                 val fastlege = response.body<Fastlege>()
@@ -105,10 +109,11 @@ class FastlegeAzureADApiTest {
         fun `no fastlege`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(FASTLEGE_PATH) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, ARBEIDSTAKER_PERSONIDENT_NO_FASTLEGE.value)
-                }
+                val response =
+                    client.get(FASTLEGE_PATH) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, ARBEIDSTAKER_PERSONIDENT_NO_FASTLEGE.value)
+                    }
                 assertEquals(HttpStatusCode.NotFound, response.status)
                 assertEquals("Fant ikke aktiv fastlege", response.body<String>())
             }
@@ -118,10 +123,11 @@ class FastlegeAzureADApiTest {
         fun `veileder has no access`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(FASTLEGE_PATH) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, ARBEIDSTAKER_PERSONIDENT_VEILEDER_NO_ACCESS.value)
-                }
+                val response =
+                    client.get(FASTLEGE_PATH) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, ARBEIDSTAKER_PERSONIDENT_VEILEDER_NO_ACCESS.value)
+                    }
                 assertEquals(HttpStatusCode.Forbidden, response.status)
                 assertEquals("Denied NAVIdent access to personIdent", response.body<String>())
             }
@@ -131,10 +137,11 @@ class FastlegeAzureADApiTest {
         fun `veileder has no populasjon access`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(POPULASJON_FASTLEGE_PATH) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, ARBEIDSTAKER_PERSONIDENT_VEILEDER_NO_ACCESS.value)
-                }
+                val response =
+                    client.get(POPULASJON_FASTLEGE_PATH) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, ARBEIDSTAKER_PERSONIDENT_VEILEDER_NO_ACCESS.value)
+                    }
                 assertEquals(HttpStatusCode.Forbidden, response.status)
                 assertEquals("Denied NAVIdent access to personIdent", response.body<String>())
             }
@@ -144,10 +151,11 @@ class FastlegeAzureADApiTest {
         fun `invalid fnr`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(FASTLEGE_PATH) {
-                    bearerAuth(validToken)
-                    header(NAV_PERSONIDENT_HEADER, "123")
-                }
+                val response =
+                    client.get(FASTLEGE_PATH) {
+                        bearerAuth(validToken)
+                        header(NAV_PERSONIDENT_HEADER, "123")
+                    }
                 assertEquals(HttpStatusCode.BadRequest, response.status)
                 assertEquals("Value is not a valid PersonIdentNumber", response.body<String>())
             }
@@ -157,9 +165,10 @@ class FastlegeAzureADApiTest {
         fun `no fnr`() {
             testApplication {
                 val client = setupApiAndClient()
-                val response = client.get(FASTLEGE_PATH) {
-                    bearerAuth(validToken)
-                }
+                val response =
+                    client.get(FASTLEGE_PATH) {
+                        bearerAuth(validToken)
+                    }
                 assertEquals(HttpStatusCode.BadRequest, response.status)
                 assertEquals("No PersonIdent supplied", response.body<String>())
             }

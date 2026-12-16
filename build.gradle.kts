@@ -13,7 +13,7 @@ val javaxActivationVersion = "1.2.0"
 val javaxWsRsApiVersion = "2.1.1"
 val jaxbVersion = "2.3.1"
 val jaxwsVersion = "2.3.5"
-val jedisVersion = "7.5.3"
+val jedisVersion = "8.1.0"
 val jsonVersion = "20260814"
 val ktorVersion = "3.6.2"
 val logbackVersion = "1.6.8"
@@ -27,7 +27,7 @@ val syfotjenesterVersion = "1.2022.09.09-14.42-5356e2174b6c"
 plugins {
     kotlin("jvm") version "2.5.0"
     id("com.gradleup.shadow") version "8.3.8"
-    id("org.jlleitschuh.gradle.ktlint") version "11.6.1"
+    id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
     id("com.adarshr.test-logger") version "4.0.0"
 }
 
@@ -38,11 +38,16 @@ repositories {
     }
 }
 
+ktlint {
+    version.set("1.0.1")
+}
+
 dependencies {
     implementation(kotlin("stdlib"))
     implementation(kotlin("reflect"))
 
-    implementation("io.ktor:ktor-client-apache:$ktorVersion")
+    implementation("io.ktor:ktor-client-core:$ktorVersion")
+    implementation("io.ktor:ktor-client-apache5:$ktorVersion")
     implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
     implementation("io.ktor:ktor-serialization-jackson:$ktorVersion")
     implementation("io.ktor:ktor-server-auth-jwt:$ktorVersion")
@@ -112,7 +117,7 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 }
 
 tasks {
@@ -120,7 +125,7 @@ tasks {
         manifest.attributes["Main-Class"] = "no.nav.syfo.AppKt"
     }
 
-    create("printVersion") {
+    register("printVersion") {
         doLast {
             println(project.version)
         }

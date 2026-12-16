@@ -6,20 +6,18 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import no.nav.syfo.application.ApplicationState
 
-const val podLivenessPath = "/internal/is_alive"
-const val podReadinessPath = "/internal/is_ready"
+const val POD_LIVENESS_PATH = "/internal/is_alive"
+const val POD_READINESS_PATH = "/internal/is_ready"
 
-fun Routing.registerPodApi(
-    applicationState: ApplicationState,
-) {
-    get(podLivenessPath) {
+fun Routing.registerPodApi(applicationState: ApplicationState) {
+    get(POD_LIVENESS_PATH) {
         if (applicationState.alive) {
             call.respondText("I'm alive! :)")
         } else {
             call.respondText("I'm dead x_x", status = HttpStatusCode.InternalServerError)
         }
     }
-    get(podReadinessPath) {
+    get(POD_READINESS_PATH) {
         if (isReady(applicationState)) {
             call.respondText("I'm ready! :)")
         } else {

@@ -21,20 +21,21 @@ class PdlMock {
 
     val respons = generatePdlHentPerson(generatePdlPersonNavn())
 
-    val server = embeddedServer(
-        factory = Netty,
-        port = port,
-    ) {
-        installContentNegotiation()
-        routing {
-            post {
-                val pdlRequest = call.receive<PdlRequest>()
-                if (pdlRequest.variables.ident.equals(ARBEIDSTAKER_PERSONIDENT.value)) {
-                    call.respond(respons)
-                } else {
-                    call.respond(HttpStatusCode.NoContent)
+    val server =
+        embeddedServer(
+            factory = Netty,
+            port = port,
+        ) {
+            installContentNegotiation()
+            routing {
+                post {
+                    val pdlRequest = call.receive<PdlRequest>()
+                    if (pdlRequest.variables.ident.equals(ARBEIDSTAKER_PERSONIDENT.value)) {
+                        call.respond(respons)
+                    } else {
+                        call.respond(HttpStatusCode.NoContent)
+                    }
                 }
             }
         }
-    }
 }
