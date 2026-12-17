@@ -16,21 +16,21 @@ class PdlClient(
 ) {
     private val httpClient = httpClientDefault()
 
-    suspend fun person(
-        personident: PersonIdent,
-    ): PdlHentPerson? {
+    suspend fun person(personident: PersonIdent): PdlHentPerson? {
         val query = getPdlQuery("/pdl/hentPerson.graphql")
 
         val request = PdlRequest(query, Variables(personident.value))
-        val token = azureAdClient.getSystemToken(clientEnvironment.clientId)?.accessToken
-            ?: throw RuntimeException("PDL-call failed: Could not get system token from AzureAD")
+        val token =
+            azureAdClient.getSystemToken(clientEnvironment.clientId)?.accessToken
+                ?: throw RuntimeException("PDL-call failed: Could not get system token from AzureAD")
 
-        val response: HttpResponse = httpClient.post(clientEnvironment.baseUrl) {
-            setBody(request)
-            header(HttpHeaders.ContentType, "application/json")
-            header(HttpHeaders.Authorization, bearerHeader(token))
-            header(BEHANDLINGSNUMMER_HEADER_KEY, BEHANDLINGSNUMMER_HEADER_VALUE)
-        }
+        val response: HttpResponse =
+            httpClient.post(clientEnvironment.baseUrl) {
+                setBody(request)
+                header(HttpHeaders.ContentType, "application/json")
+                header(HttpHeaders.Authorization, bearerHeader(token))
+                header(BEHANDLINGSNUMMER_HEADER_KEY, BEHANDLINGSNUMMER_HEADER_VALUE)
+            }
 
         when (response.status) {
             HttpStatusCode.OK -> {

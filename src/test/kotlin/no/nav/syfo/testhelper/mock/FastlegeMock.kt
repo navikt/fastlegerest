@@ -40,10 +40,10 @@ import org.datacontract.schemas._2004._07.nhn_dtocontracts_flr.GetNavPatientList
 import java.time.LocalDateTime
 
 class FastlegeMock : IFlrReadOperations {
-
     override fun getPatientGPDetails(patientNin: String?): WSPatientToGPContractAssociation {
         return if (
-            patientNin in arrayOf(
+            patientNin in
+            arrayOf(
                 FASTLEGEOPPSLAG_PERSON_ID,
                 FASTLEGEOPPSLAG_PERSON_ID_MISSING_PST_ADR,
                 FASTLEGEOPPSLAG_PERSON_ID_MISSING_RES_ADR,
@@ -135,42 +135,47 @@ class FastlegeMock : IFlrReadOperations {
 
     private fun getWsArrayOfPhysicalAddress(patientNin: String?): WSArrayOfPhysicalAddress {
         return when (patientNin) {
-            FASTLEGEOPPSLAG_PERSON_ID_MISSING_PST_ADR -> WSArrayOfPhysicalAddress()
-                .withPhysicalAddresses(
-                    getResWsPhysicalAddress(),
-                )
-            FASTLEGEOPPSLAG_PERSON_ID_MISSING_RES_ADR -> WSArrayOfPhysicalAddress()
-                .withPhysicalAddresses(
-                    getPstWsPhysicalAddress(),
-                )
-            else -> WSArrayOfPhysicalAddress()
-                .withPhysicalAddresses(
-                    getResWsPhysicalAddress(),
-                    getPstWsPhysicalAddress(),
-                )
+            FASTLEGEOPPSLAG_PERSON_ID_MISSING_PST_ADR ->
+                WSArrayOfPhysicalAddress()
+                    .withPhysicalAddresses(
+                        getResWsPhysicalAddress(),
+                    )
+            FASTLEGEOPPSLAG_PERSON_ID_MISSING_RES_ADR ->
+                WSArrayOfPhysicalAddress()
+                    .withPhysicalAddresses(
+                        getPstWsPhysicalAddress(),
+                    )
+            else ->
+                WSArrayOfPhysicalAddress()
+                    .withPhysicalAddresses(
+                        getResWsPhysicalAddress(),
+                        getPstWsPhysicalAddress(),
+                    )
         }
     }
 
-    private fun getPstWsPhysicalAddress() = WSPhysicalAddress()
-        .withCity(FASTLEGEKONTOR_POSTSTED)
-        .withPostalCode(FASTLEGEKONTOR_POSTNR)
-        .withPostbox(FASTLEGEKONTOR_POSTBOKS)
-        .withStreetAddress(FASTLEGEKONTOR_ADR)
-        .withType(
-            WSCode()
-                .withCodeValue("PST")
-                .withActive(true)
-        )
+    private fun getPstWsPhysicalAddress() =
+        WSPhysicalAddress()
+            .withCity(FASTLEGEKONTOR_POSTSTED)
+            .withPostalCode(FASTLEGEKONTOR_POSTNR)
+            .withPostbox(FASTLEGEKONTOR_POSTBOKS)
+            .withStreetAddress(FASTLEGEKONTOR_ADR)
+            .withType(
+                WSCode()
+                    .withCodeValue("PST")
+                    .withActive(true)
+            )
 
-    private fun getResWsPhysicalAddress() = WSPhysicalAddress()
-        .withCity(FASTLEGEKONTOR_POSTSTED)
-        .withPostalCode(FASTLEGEKONTOR_POSTNR)
-        .withStreetAddress(FASTLEGEKONTOR_ADR)
-        .withType(
-            WSCode()
-                .withCodeValue("RES")
-                .withActive(true)
-        )
+    private fun getResWsPhysicalAddress() =
+        WSPhysicalAddress()
+            .withCity(FASTLEGEKONTOR_POSTSTED)
+            .withPostalCode(FASTLEGEKONTOR_POSTNR)
+            .withStreetAddress(FASTLEGEKONTOR_ADR)
+            .withType(
+                WSCode()
+                    .withCodeValue("RES")
+                    .withActive(true)
+            )
 
     override fun navGetEncryptedPatientListAlternate(
         doctorNIN: String?,
@@ -197,7 +202,10 @@ class FastlegeMock : IFlrReadOperations {
         TODO("Not yet implemented")
     }
 
-    override fun getGPWithAssociatedGPContracts(hprNumber: Int?, atTime: LocalDateTime?): WSGPDetails {
+    override fun getGPWithAssociatedGPContracts(
+        hprNumber: Int?,
+        atTime: LocalDateTime?
+    ): WSGPDetails {
         TODO("Not yet implemented")
     }
 
@@ -205,7 +213,10 @@ class FastlegeMock : IFlrReadOperations {
         TODO("Not yet implemented")
     }
 
-    override fun getGPContractsOnOffice(organizationNumber: Int?, atTime: LocalDateTime?): WSArrayOfGPContract {
+    override fun getGPContractsOnOffice(
+        organizationNumber: Int?,
+        atTime: LocalDateTime?
+    ): WSArrayOfGPContract {
         TODO("Not yet implemented")
     }
 
@@ -236,7 +247,11 @@ class FastlegeMock : IFlrReadOperations {
         TODO("Not yet implemented")
     }
 
-    override fun confirmGP(patientNin: String?, hprNumber: Int?, atTime: LocalDateTime?): Boolean {
+    override fun confirmGP(
+        patientNin: String?,
+        hprNumber: Int?,
+        atTime: LocalDateTime?
+    ): Boolean {
         TODO("Not yet implemented")
     }
 
@@ -252,11 +267,19 @@ class FastlegeMock : IFlrReadOperations {
         TODO("Not yet implemented")
     }
 
-    override fun getGuestResidentsInMunicipality(p0: String, p1: Int, p2: Int): FileResponse {
+    override fun getGuestResidentsInMunicipality(
+        p0: String,
+        p1: Int,
+        p2: Int
+    ): FileResponse {
         TODO("Not yet implemented")
     }
 
-    override fun getGuestResidentsFromMunicipality(p0: String, p1: Int, p2: Int): FileResponse {
+    override fun getGuestResidentsFromMunicipality(
+        p0: String,
+        p1: Int,
+        p2: Int
+    ): FileResponse {
         TODO("Not yet implemented")
     }
 }

@@ -52,33 +52,37 @@ class AdresseregisterClient(
                 telefon = extractElectronicAddressField(wsOrg, "E_TLF"),
                 epost = extractElectronicAddressField(wsOrg, "E_EDI"),
                 orgnummer = wsOrg.organizationNumber?.toString(),
-                behandlere = wsOrg.people.organizationPersons.map { orgPerson ->
-                    Behandler(
-                        aktiv = orgPerson.isActive,
-                        herId = orgPerson.herId,
-                        personIdent = orgPerson.person.citizenId.id,
-                        hprId = orgPerson.person.hprInformation.hprNumber,
-                        fornavn = orgPerson.person.firstName,
-                        mellomnavn = orgPerson.person.middleName,
-                        etternavn = orgPerson.person.lastName,
-                        kategori = orgPerson.person.hprInformation.authorizations?.authorizations?.map { aut ->
-                            aut.profession?.codeValue
-                        }?.firstOrNull()
-                    )
-                },
-                tjenester = wsOrg.services?.services.orEmpty().mapNotNull { wsService ->
-                    wsService.herId?.let { herId ->
-                        Tjeneste(
-                            aktiv = wsService.isActive ?: false,
-                            herId = herId,
-                            navn = withLocationDescription(wsService.name, wsService.locationDescription),
-                            visningsnavn = withLocationDescription(
-                                wsService.displayName ?: wsService.name,
-                                wsService.locationDescription,
-                            ),
+                behandlere =
+                    wsOrg.people.organizationPersons.map { orgPerson ->
+                        Behandler(
+                            aktiv = orgPerson.isActive,
+                            herId = orgPerson.herId,
+                            personIdent = orgPerson.person.citizenId.id,
+                            hprId = orgPerson.person.hprInformation.hprNumber,
+                            fornavn = orgPerson.person.firstName,
+                            mellomnavn = orgPerson.person.middleName,
+                            etternavn = orgPerson.person.lastName,
+                            kategori =
+                                orgPerson.person.hprInformation.authorizations?.authorizations?.map { aut ->
+                                    aut.profession?.codeValue
+                                }?.firstOrNull()
                         )
-                    }
-                },
+                    },
+                tjenester =
+                    wsOrg.services?.services.orEmpty().mapNotNull { wsService ->
+                        wsService.herId?.let { herId ->
+                            Tjeneste(
+                                aktiv = wsService.isActive ?: false,
+                                herId = herId,
+                                navn = withLocationDescription(wsService.name, wsService.locationDescription),
+                                visningsnavn =
+                                    withLocationDescription(
+                                        wsService.displayName ?: wsService.name,
+                                        wsService.locationDescription,
+                                    ),
+                            )
+                        }
+                    },
             ).also {
                 COUNT_ADRESSEREGISTER_BEHANDLERE_SUCCESS.increment()
             }
@@ -100,29 +104,33 @@ class AdresseregisterClient(
             throw e
         }
 
-    private fun extractPhysicalAddress(wsOrg: WSOrganization, field: String) =
-        wsOrg.physicalAddresses?.physicalAddresses?.stream()
-            ?.filter { wsAddress ->
-                wsAddress.type != null &&
-                    wsAddress.type.isActive &&
-                    wsAddress.type.codeValue == field
-            }
-            ?.findFirst()
-            ?.map { wsAddress ->
-                Adresse(
-                    adresse = if (wsAddress.postbox.isNullOrBlank()) wsAddress.streetAddress else wsAddress.postbox,
-                    postnummer = postnummer(wsAddress.postalCode),
-                    poststed = wsAddress.city,
-                )
-            }
-            ?.orElse(null)
+    private fun extractPhysicalAddress(
+        wsOrg: WSOrganization,
+        field: String
+    ) = wsOrg.physicalAddresses?.physicalAddresses?.stream()
+        ?.filter { wsAddress ->
+            wsAddress.type != null &&
+                wsAddress.type.isActive &&
+                wsAddress.type.codeValue == field
+        }
+        ?.findFirst()
+        ?.map { wsAddress ->
+            Adresse(
+                adresse = if (wsAddress.postbox.isNullOrBlank()) wsAddress.streetAddress else wsAddress.postbox,
+                postnummer = postnummer(wsAddress.postalCode),
+                poststed = wsAddress.city,
+            )
+        }
+        ?.orElse(null)
 
-    private fun extractElectronicAddressField(wsOrg: WSOrganization, field: String) =
-        wsOrg.electronicAddresses?.electronicAddresses?.stream()
-            ?.filter { it.type.codeValue == field }
-            ?.findFirst()
-            ?.map { it.address }
-            ?.orElse("")
+    private fun extractElectronicAddressField(
+        wsOrg: WSOrganization,
+        field: String
+    ) = wsOrg.electronicAddresses?.electronicAddresses?.stream()
+        ?.filter { it.type.codeValue == field }
+        ?.findFirst()
+        ?.map { it.address }
+        ?.orElse("")
 
     private fun postnummer(postalCode: Int): String {
         val postnummer = StringBuilder(postalCode.toString())
@@ -132,12 +140,14 @@ class AdresseregisterClient(
         return postnummer.toString()
     }
 
-    private fun withLocationDescription(name: String, locationDescription: String?) =
-        locationDescription
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { "$name ($it)" }
-            ?: name
+    private fun withLocationDescription(
+        name: String,
+        locationDescription: String?
+    ) = locationDescription
+        ?.trim()
+        ?.takeIf { it.isNotEmpty() }
+        ?.let { "$name ($it)" }
+        ?: name
 
     companion object {
         private val log = LoggerFactory.getLogger(AdresseregisterClient::class.java)

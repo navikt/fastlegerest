@@ -15,55 +15,63 @@ fun testEnvironment(
     pdlUrl: String = "pdl",
     istilgangskontrollUrl: String = "tilgangskontroll",
 ) = Environment(
-    azure = AzureEnvironment(
-        appClientId = "appClientId",
-        appClientSecret = "appClientSecret",
-        appPreAuthorizedApps = configuredJacksonMapper().writeValueAsString(testAzureAppPreAuthorizedApps),
-        openidConfigTokenEndpoint = azureTokenEndpoint,
-        appWellKnownUrl = "appWellKnownUrl",
-    ),
-    clients = ClientsEnvironment(
-        pdl = ClientEnvironment(
-            clientId = "dev-fss.pdl.pdl-api",
-            baseUrl = pdlUrl,
+    azure =
+        AzureEnvironment(
+            appClientId = "appClientId",
+            appClientSecret = "appClientSecret",
+            appPreAuthorizedApps = configuredJacksonMapper().writeValueAsString(testAzureAppPreAuthorizedApps),
+            openidConfigTokenEndpoint = azureTokenEndpoint,
+            appWellKnownUrl = "appWellKnownUrl",
         ),
-        istilgangskontroll = ClientEnvironment(
-            clientId = "dev-gcp.teamsykefravr.istilgangskontroll",
-            baseUrl = istilgangskontrollUrl,
-        )
-    ),
-    valkeyConfig = ValkeyConfig(
-        valkeyUri = URI("http://localhost:6379"),
-        valkeyDB = 0,
-        valkeyUsername = "valkeyUser",
-        valkeyPassword = "valkeyPassword",
-        ssl = false,
-    ),
+    clients =
+        ClientsEnvironment(
+            pdl =
+                ClientEnvironment(
+                    clientId = "dev-fss.pdl.pdl-api",
+                    baseUrl = pdlUrl,
+                ),
+            istilgangskontroll =
+                ClientEnvironment(
+                    clientId = "dev-gcp.teamsykefravr.istilgangskontroll",
+                    baseUrl = istilgangskontrollUrl,
+                )
+        ),
+    valkeyConfig =
+        ValkeyConfig(
+            valkeyUri = URI("http://localhost:6379"),
+            valkeyDB = 0,
+            valkeyUsername = "valkeyUser",
+            valkeyPassword = "valkeyPassword",
+            ssl = false,
+        ),
     fastlegeUrl = "hhtp://fastlege",
     adresseregisterUrl = "http:/adressereg",
     nhnUsername = "nhnUser",
     nhnPassword = "nhnPw",
 )
 
-fun testAppState() = ApplicationState(
-    alive = true,
-    ready = true,
-)
+fun testAppState() =
+    ApplicationState(
+        alive = true,
+        ready = true,
+    )
 
-fun getRandomPort() = ServerSocket(0).use {
-    it.localPort
-}
+fun getRandomPort() =
+    ServerSocket(0).use {
+        it.localPort
+    }
 
-const val testIsdialogmeldingClientId = "isdialogmelding-client-id"
-const val testSyfomodiapersonClientId = "syfomodiaperson-client-id"
+const val TEST_ISDIALOGMELDING_CLIENT_ID = "isdialogmelding-client-id"
+const val TEST_SYFOMODIAPERSON_CLIENT_ID = "syfomodiaperson-client-id"
 
-val testAzureAppPreAuthorizedApps = listOf(
-    PreAuthorizedClient(
-        name = "dev-gcp:teamsykefravr:isdialogmelding",
-        clientId = testIsdialogmeldingClientId,
-    ),
-    PreAuthorizedClient(
-        name = "dev-fss:teamsykefravr:syfomodiaperson",
-        clientId = testSyfomodiapersonClientId,
-    ),
-)
+val testAzureAppPreAuthorizedApps =
+    listOf(
+        PreAuthorizedClient(
+            name = "dev-gcp:teamsykefravr:isdialogmelding",
+            clientId = TEST_ISDIALOGMELDING_CLIENT_ID,
+        ),
+        PreAuthorizedClient(
+            name = "dev-fss:teamsykefravr:syfomodiaperson",
+            clientId = TEST_SYFOMODIAPERSON_CLIENT_ID,
+        ),
+    )

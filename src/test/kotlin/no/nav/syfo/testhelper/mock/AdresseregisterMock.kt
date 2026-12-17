@@ -30,39 +30,43 @@ import no.nhn.register.hpr.WSPerson
 import org.datacontract.schemas._2004._07.system_collections.WSArrayOfKeyValuePairOfintArrayOfCodeUO9UWExd
 import javax.xml.datatype.XMLGregorianCalendar
 
-val wsOrganizationPerson = WSOrganizationPerson()
-    .withActive(true)
-    .withHerId(HER_ID)
-    .withPerson(
-        WSPerson()
-            .withFirstName(FASTLEGE_FORNAVN)
-            .withLastName(FASTLEGE_ETTERNAVN)
-            .withHPRInformation(WSHPRInformation().withHPRNumber(FASTLEGE_HPR_NR))
-            .withCitizenId(WSCitizenId().withId(FASTLEGE_FNR))
-    )
+val wsOrganizationPerson =
+    WSOrganizationPerson()
+        .withActive(true)
+        .withHerId(HER_ID)
+        .withPerson(
+            WSPerson()
+                .withFirstName(FASTLEGE_FORNAVN)
+                .withLastName(FASTLEGE_ETTERNAVN)
+                .withHPRInformation(WSHPRInformation().withHPRNumber(FASTLEGE_HPR_NR))
+                .withCitizenId(WSCitizenId().withId(FASTLEGE_FNR))
+        )
 
-val wsOrganizationPersonInactive = WSOrganizationPerson()
-    .withActive(false)
-    .withHerId(HER_ID_INACTIVE)
-    .withPerson(
-        WSPerson()
-            .withFirstName(FASTLEGE_FORNAVN)
-            .withLastName(FASTLEGE_ETTERNAVN)
-            .withHPRInformation(WSHPRInformation().withHPRNumber(FASTLEGE_HPR_NR_INACTIVE))
-            .withCitizenId(WSCitizenId().withId(FASTLEGE_FNR_INACTIVE))
-    )
+val wsOrganizationPersonInactive =
+    WSOrganizationPerson()
+        .withActive(false)
+        .withHerId(HER_ID_INACTIVE)
+        .withPerson(
+            WSPerson()
+                .withFirstName(FASTLEGE_FORNAVN)
+                .withLastName(FASTLEGE_ETTERNAVN)
+                .withHPRInformation(WSHPRInformation().withHPRNumber(FASTLEGE_HPR_NR_INACTIVE))
+                .withCitizenId(WSCitizenId().withId(FASTLEGE_FNR_INACTIVE))
+        )
 
-val wsTjeneste = WSService()
-    .withActive(true)
-    .withHerId(TJENESTE_HER_ID)
-    .withName(TJENESTE_NAVN)
-    .withDisplayName(TJENESTE_VISNINGSNAVN)
-    .withLocationDescription(TJENESTE_STEDSBESKRIVELSE)
+val wsTjeneste =
+    WSService()
+        .withActive(true)
+        .withHerId(TJENESTE_HER_ID)
+        .withName(TJENESTE_NAVN)
+        .withDisplayName(TJENESTE_VISNINGSNAVN)
+        .withLocationDescription(TJENESTE_STEDSBESKRIVELSE)
 
-val wsTjenesteInactive = WSService()
-    .withActive(false)
-    .withHerId(TJENESTE_HER_ID_INACTIVE)
-    .withName(TJENESTE_NAVN)
+val wsTjenesteInactive =
+    WSService()
+        .withActive(false)
+        .withHerId(TJENESTE_HER_ID_INACTIVE)
+        .withName(TJENESTE_NAVN)
 
 val wsOrganizationPersons = listOf(wsOrganizationPerson)
 val wsOrganizationPersonsIncludingInactive = listOf(wsOrganizationPerson, wsOrganizationPersonInactive)
@@ -121,11 +125,17 @@ class AdresseregisterMock : ICommunicationPartyService {
         TODO("Not yet implemented")
     }
 
-    override fun updateOrganizationIKSAssociations(organizaitonHerId: Int?, herIdsForAssociatedIKS: WSArrayOfint?) {
+    override fun updateOrganizationIKSAssociations(
+        organizaitonHerId: Int?,
+        herIdsForAssociatedIKS: WSArrayOfint?
+    ) {
         TODO("Not yet implemented")
     }
 
-    override fun enableTransportOnOrganization(herId: Int?, transportType: String?) {
+    override fun enableTransportOnOrganization(
+        herId: Int?,
+        transportType: String?
+    ) {
         TODO("Not yet implemented")
     }
 
@@ -153,7 +163,10 @@ class AdresseregisterMock : ICommunicationPartyService {
         TODO("Not yet implemented")
     }
 
-    override fun addCustomAttribute(herId: Int?, code: WSCode?): WSCode {
+    override fun addCustomAttribute(
+        herId: Int?,
+        code: WSCode?
+    ): WSCode {
         TODO("Not yet implemented")
     }
 
@@ -232,7 +245,10 @@ class AdresseregisterMock : ICommunicationPartyService {
         TODO("Not yet implemented")
     }
 
-    override fun updateCoverageAreas(herId: Int?, coverageAreas: WSArrayOfCoverageInfo?) {
+    override fun updateCoverageAreas(
+        herId: Int?,
+        coverageAreas: WSArrayOfCoverageInfo?
+    ) {
         TODO("Not yet implemented")
     }
 
@@ -244,7 +260,11 @@ class AdresseregisterMock : ICommunicationPartyService {
         TODO("Not yet implemented")
     }
 
-    override fun searchCertificatesForEncryption(sn: String?, cn: String?, ou: String?): WSArrayOfCertificateDetails {
+    override fun searchCertificatesForEncryption(
+        sn: String?,
+        cn: String?,
+        ou: String?
+    ): WSArrayOfCertificateDetails {
         TODO("Not yet implemented")
     }
 
@@ -272,7 +292,10 @@ class AdresseregisterMock : ICommunicationPartyService {
         TODO("Not yet implemented")
     }
 
-    override fun setCommunicationPartyValid(herId: Int?, period: WSPeriod?) {
+    override fun setCommunicationPartyValid(
+        herId: Int?,
+        period: WSPeriod?
+    ) {
         TODO("Not yet implemented")
     }
 
@@ -280,7 +303,10 @@ class AdresseregisterMock : ICommunicationPartyService {
         TODO("Not yet implemented")
     }
 
-    override fun removeCustomAttribute(herId: Int?, code: WSCode?) {
+    override fun removeCustomAttribute(
+        herId: Int?,
+        code: WSCode?
+    ) {
         TODO("Not yet implemented")
     }
 

@@ -16,23 +16,26 @@ fun getSystemConsumerClientId(token: String): String? {
 class APISystemConsumerAccessService(
     azureAppPreAuthorizedApps: String,
 ) {
-    private val preAuthorizedClientList: List<PreAuthorizedClient> = configuredJacksonMapper()
-        .readValue(azureAppPreAuthorizedApps)
+    private val preAuthorizedClientList: List<PreAuthorizedClient> =
+        configuredJacksonMapper()
+            .readValue(azureAppPreAuthorizedApps)
 
     fun validateSystemConsumerApplicationClientId(
         authorizedApplicationNameList: List<String>,
         token: String,
     ) {
-        val consumerClientIdAzp = getSystemConsumerClientId(token = token)
-            ?: throw IllegalArgumentException("Claim $JWT_CLAIM_AZP was not found in token")
+        val consumerClientIdAzp =
+            getSystemConsumerClientId(token = token)
+                ?: throw IllegalArgumentException("Claim $JWT_CLAIM_AZP was not found in token")
 
-        val clientIdList = preAuthorizedClientList
-            .filter {
-                authorizedApplicationNameList.contains(
-                    it.toNamespaceAndApplicationName().applicationName
-                )
-            }
-            .map { it.clientId }
+        val clientIdList =
+            preAuthorizedClientList
+                .filter {
+                    authorizedApplicationNameList.contains(
+                        it.toNamespaceAndApplicationName().applicationName
+                    )
+                }
+                .map { it.clientId }
 
         if (!clientIdList.contains(consumerClientIdAzp)) {
             throw ForbiddenAPIConsumer(consumerClientId = consumerClientIdAzp)

@@ -15,22 +15,24 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.*
 
-const val keyId = "localhost-signer"
+const val KEY_ID = "localhost-signer"
 
 fun generateJWTNavIdent(
     audience: String,
     issuer: String,
     navIdent: String,
     expiry: LocalDateTime? = LocalDateTime.now().plusHours(1)
-): String = generateJwt(
-    audience = audience,
-    claimValueMap = mapOf(
-        JWT_CLAIM_AZP to UserConstants.JWT_AZP,
-        JWT_CLAIM_NAVIDENT to navIdent,
-    ),
-    issuer = issuer,
-    expiry = expiry,
-)
+): String =
+    generateJwt(
+        audience = audience,
+        claimValueMap =
+            mapOf(
+                JWT_CLAIM_AZP to UserConstants.JWT_AZP,
+                JWT_CLAIM_NAVIDENT to navIdent,
+            ),
+        issuer = issuer,
+        expiry = expiry,
+    )
 
 fun generateJWTSystem(
     audience: String,
@@ -44,7 +46,7 @@ fun generateJWTSystem(
     val alg = Algorithm.RSA256(key.toRSAPublicKey(), key.toRSAPrivateKey())
 
     return JWT.create()
-        .withKeyId(keyId)
+        .withKeyId(KEY_ID)
         .withSubject(subject ?: "subject")
         .withIssuer(issuer)
         .withAudience(audience)
@@ -67,17 +69,18 @@ private fun generateJwt(
 ): String {
     val now = Date()
 
-    val baseJwtBuilder = JWT.create()
-        .withKeyId(keyId)
-        .withIssuer(issuer)
-        .withAudience(audience)
-        .withJWTId(UUID.randomUUID().toString())
-        .withClaim("ver", "1.0")
-        .withClaim("nonce", "myNonce")
-        .withClaim("auth_time", now)
-        .withClaim("nbf", now)
-        .withClaim("iat", now)
-        .withClaim("exp", Date.from(expiry?.atZone(ZoneId.systemDefault())?.toInstant()))
+    val baseJwtBuilder =
+        JWT.create()
+            .withKeyId(KEY_ID)
+            .withIssuer(issuer)
+            .withAudience(audience)
+            .withJWTId(UUID.randomUUID().toString())
+            .withClaim("ver", "1.0")
+            .withClaim("nonce", "myNonce")
+            .withClaim("auth_time", now)
+            .withClaim("nbf", now)
+            .withClaim("iat", now)
+            .withClaim("exp", Date.from(expiry?.atZone(ZoneId.systemDefault())?.toInstant()))
 
     claimValueMap.entries.forEach { claimKeyValue ->
         baseJwtBuilder.withClaim(claimKeyValue.key, claimKeyValue.value)
@@ -90,7 +93,7 @@ private fun generateJwt(
 }
 
 fun getDefaultRSAKey(): RSAKey {
-    return getJWKSet().getKeyByKeyId(keyId) as RSAKey
+    return getJWKSet().getKeyByKeyId(KEY_ID) as RSAKey
 }
 
 private fun getJWKSet(): JWKSet {

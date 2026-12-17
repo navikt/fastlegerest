@@ -41,10 +41,11 @@ class FastlegeInformasjonClient(
                     fastlegekontor = getFastlegekontor(patientGPDetails.gpContract.gpOffice),
                     pasientforhold = getPeriode(patientGPDetails.period),
                     gyldighet = getPeriode(wsgPOnContractAssociation.valid),
-                    relasjon = Relasjon(
-                        kodeVerdi = wsgPOnContractAssociation.relationship.codeValue,
-                        kodeTekst = wsgPOnContractAssociation.relationship.codeText,
-                    ),
+                    relasjon =
+                        Relasjon(
+                            kodeVerdi = wsgPOnContractAssociation.relationship.codeValue,
+                            kodeTekst = wsgPOnContractAssociation.relationship.codeText,
+                        ),
                     stillingsprosent = wsgPOnContractAssociation.workingPercentage,
                 )
             }
@@ -65,29 +66,33 @@ class FastlegeInformasjonClient(
             besoeksadresse = extractPhysicalAddress(wsgpOffice, "RES"),
         )
 
-    private fun extractPhysicalAddress(wsgpOffice: WSGPOffice, field: String) =
-        wsgpOffice.physicalAddresses.physicalAddresses.stream()
-            .filter { wsAddress ->
-                wsAddress.type != null &&
-                    wsAddress.type.isActive &&
-                    wsAddress.type.codeValue == field
-            }
-            .findFirst()
-            .map { wsAddress ->
-                Adresse(
-                    adresse = if (wsAddress.postbox.isNullOrBlank()) wsAddress.streetAddress else wsAddress.postbox,
-                    postnummer = postnummer(wsAddress.postalCode),
-                    poststed = wsAddress.city,
-                )
-            }
-            .orElse(null)
+    private fun extractPhysicalAddress(
+        wsgpOffice: WSGPOffice,
+        field: String
+    ) = wsgpOffice.physicalAddresses.physicalAddresses.stream()
+        .filter { wsAddress ->
+            wsAddress.type != null &&
+                wsAddress.type.isActive &&
+                wsAddress.type.codeValue == field
+        }
+        .findFirst()
+        .map { wsAddress ->
+            Adresse(
+                adresse = if (wsAddress.postbox.isNullOrBlank()) wsAddress.streetAddress else wsAddress.postbox,
+                postnummer = postnummer(wsAddress.postalCode),
+                poststed = wsAddress.city,
+            )
+        }
+        .orElse(null)
 
-    private fun extractElectronicAddressField(wsgpOffice: WSGPOffice, field: String) =
-        wsgpOffice.electronicAddresses.electronicAddresses.stream()
-            .filter { it.type.codeValue == field }
-            .findFirst()
-            .map { it.address }
-            .orElse("")
+    private fun extractElectronicAddressField(
+        wsgpOffice: WSGPOffice,
+        field: String
+    ) = wsgpOffice.electronicAddresses.electronicAddresses.stream()
+        .filter { it.type.codeValue == field }
+        .findFirst()
+        .map { it.address }
+        .orElse("")
 
     private fun postnummer(postalCode: Int): String {
         val postnummer = StringBuilder(postalCode.toString())

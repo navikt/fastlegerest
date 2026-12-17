@@ -29,33 +29,38 @@ fun Application.apiModule(
     installCallId()
     installContentNegotiation()
     installJwtAuthentication(
-        jwtIssuerList = listOf(
-            JwtIssuer(
-                acceptedAudienceList = listOf(environment.azure.appClientId),
-                jwtIssuerType = JwtIssuerType.INTERNAL_AZUREAD,
-                wellKnown = wellKnownAzure,
+        jwtIssuerList =
+            listOf(
+                JwtIssuer(
+                    acceptedAudienceList = listOf(environment.azure.appClientId),
+                    jwtIssuerType = JwtIssuerType.INTERNAL_AZUREAD,
+                    wellKnown = wellKnownAzure,
+                ),
             ),
-        ),
     )
     installStatusPages()
-    val azureAdClient = AzureAdClient(
-        azureEnvironment = environment.azure,
-        cache = cache,
-    )
-    val tilgangskontrollClient = VeilederTilgangskontrollClient(
-        azureAdClient = azureAdClient,
-        clientEnvironment = environment.clients.istilgangskontroll,
-    )
-    val pdlClient = PdlClient(
-        azureAdClient = azureAdClient,
-        clientEnvironment = environment.clients.pdl,
-    )
-    val fastlegeService = FastlegeService(
-        pdlClient = pdlClient,
-        fastlegeClient = fastlegeClient,
-        adresseregisterClient = adresseregisterClient,
-        cache = cache,
-    )
+    val azureAdClient =
+        AzureAdClient(
+            azureEnvironment = environment.azure,
+            cache = cache,
+        )
+    val tilgangskontrollClient =
+        VeilederTilgangskontrollClient(
+            azureAdClient = azureAdClient,
+            clientEnvironment = environment.clients.istilgangskontroll,
+        )
+    val pdlClient =
+        PdlClient(
+            azureAdClient = azureAdClient,
+            clientEnvironment = environment.clients.pdl,
+        )
+    val fastlegeService =
+        FastlegeService(
+            pdlClient = pdlClient,
+            fastlegeClient = fastlegeClient,
+            adresseregisterClient = adresseregisterClient,
+            cache = cache,
+        )
 
     routing {
         registerPodApi(
@@ -68,9 +73,10 @@ fun Application.apiModule(
                 tilgangkontrollClient = tilgangskontrollClient,
             )
             registrerFastlegeSystemApi(
-                apiConsumerAccessService = APISystemConsumerAccessService(
-                    azureAppPreAuthorizedApps = environment.azure.appPreAuthorizedApps,
-                ),
+                apiConsumerAccessService =
+                    APISystemConsumerAccessService(
+                        azureAppPreAuthorizedApps = environment.azure.appPreAuthorizedApps,
+                    ),
                 fastlegeService = fastlegeService,
             )
         }

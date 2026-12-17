@@ -7,18 +7,19 @@ import org.apache.cxf.transport.http.HTTPConduit
 inline fun <reified T> createPort(
     endpoint: String,
     extraConfiguration: PortConfigurator<T>.() -> Unit = {}
-): T = PortConfigurator<T>().let { configurator ->
-    extraConfiguration(configurator)
-    (
-        JaxWsProxyFactoryBean().apply {
-            address = endpoint
-            serviceClass = T::class.java
-            configurator.proxyConfigurator(this)
-        }.create() as T
+): T =
+    PortConfigurator<T>().let { configurator ->
+        extraConfiguration(configurator)
+        (
+            JaxWsProxyFactoryBean().apply {
+                address = endpoint
+                serviceClass = T::class.java
+                configurator.proxyConfigurator(this)
+            }.create() as T
         ).apply {
-        configurator.portConfigurator(this)
+            configurator.portConfigurator(this)
+        }
     }
-}
 
 class PortConfigurator<T> {
     var proxyConfigurator: JaxWsProxyFactoryBean.() -> Unit = {}
@@ -32,7 +33,10 @@ class PortConfigurator<T> {
         portConfigurator = configurator
     }
 
-    fun T.withBasicAuth(username: String, password: String) = apply {
+    fun T.withBasicAuth(
+        username: String,
+        password: String
+    ) = apply {
         (ClientProxy.getClient(this).conduit as HTTPConduit).apply {
             authorization.userName = username
             authorization.password = password

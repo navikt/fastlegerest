@@ -20,7 +20,7 @@ import no.nav.syfo.fastlege.exception.*
 import no.nav.syfo.util.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import java.net.URL
+import java.net.URI
 import java.time.Duration
 import java.util.*
 import java.util.concurrent.CancellationException
@@ -28,9 +28,7 @@ import java.util.concurrent.TimeUnit
 
 private val log: Logger = LoggerFactory.getLogger("no.nav.syfo.application.api.authentication")
 
-fun Application.installJwtAuthentication(
-    jwtIssuerList: List<JwtIssuer>,
-) {
+fun Application.installJwtAuthentication(jwtIssuerList: List<JwtIssuer>) {
     install(Authentication) {
         jwtIssuerList.forEach { jwtIssuer ->
             configureJwt(
@@ -40,13 +38,12 @@ fun Application.installJwtAuthentication(
     }
 }
 
-fun AuthenticationConfig.configureJwt(
-    jwtIssuer: JwtIssuer,
-) {
-    val jwkProvider = JwkProviderBuilder(URL(jwtIssuer.wellKnown.jwks_uri))
-        .cached(10, 24, TimeUnit.HOURS)
-        .rateLimited(10, 1, TimeUnit.MINUTES)
-        .build()
+fun AuthenticationConfig.configureJwt(jwtIssuer: JwtIssuer) {
+    val jwkProvider =
+        JwkProviderBuilder(URI(jwtIssuer.wellKnown.jwks_uri).toURL())
+            .cached(10, 24, TimeUnit.HOURS)
+            .rateLimited(10, 1, TimeUnit.MINUTES)
+            .build()
     jwt(name = jwtIssuer.jwtIssuerType.name) {
         verifier(jwkProvider, jwtIssuer.wellKnown.issuer)
         validate { credential ->
@@ -65,17 +62,21 @@ fun AuthenticationConfig.configureJwt(
     }
 }
 
-fun hasExpectedAudience(credentials: JWTCredential, expectedAudience: List<String>): Boolean {
+fun hasExpectedAudience(
+    credentials: JWTCredential,
+    expectedAudience: List<String>
+): Boolean {
     return expectedAudience.any { credentials.payload.audience.contains(it) }
 }
 
 fun Application.installMetrics() {
     install(MicrometerMetrics) {
         registry = METRICS_REGISTRY
-        distributionStatisticConfig = DistributionStatisticConfig.Builder()
-            .percentilesHistogram(true)
-            .maximumExpectedValue(Duration.ofSeconds(20).toNanos().toDouble())
-            .build()
+        distributionStatisticConfig =
+            DistributionStatisticConfig.Builder()
+                .percentilesHistogram(true)
+                .maximumExpectedValue(Duration.ofSeconds(20).toNanos().toDouble())
+                .build()
     }
 }
 
@@ -120,32 +121,34 @@ fun Application.installStatusPages() {
 
             var isUnexpectedException = false
 
-            val responseStatus: HttpStatusCode = when (cause) {
-                is ResponseException -> {
-                    cause.response.status
+            val responseStatus: HttpStatusCode =
+                when (cause) {
+                    is ResponseException -> {
+                        cause.response.status
+                    }
+                    is IllegalArgumentException -> {
+                        HttpStatusCode.BadRequest
+                    }
+                    is FastlegeIkkeFunnet, is FastlegevikarIkkeFunnet -> {
+                        HttpStatusCode.NotFound
+                    }
+                    is HarIkkeTilgang -> {
+                        HttpStatusCode.Forbidden
+                    }
+                    is ForbiddenAPIConsumer -> {
+                        HttpStatusCode.Forbidden
+                    }
+                    else -> {
+                        isUnexpectedException = true
+                        HttpStatusCode.InternalServerError
+                    }
                 }
-                is IllegalArgumentException -> {
-                    HttpStatusCode.BadRequest
+            val message =
+                if (isUnexpectedException) {
+                    "The server reported an unexpected error and cannot complete the request."
+                } else {
+                    cause.message ?: "Unknown error"
                 }
-                is FastlegeIkkeFunnet, is FastlegevikarIkkeFunnet -> {
-                    HttpStatusCode.NotFound
-                }
-                is HarIkkeTilgang -> {
-                    HttpStatusCode.Forbidden
-                }
-                is ForbiddenAPIConsumer -> {
-                    HttpStatusCode.Forbidden
-                }
-                else -> {
-                    isUnexpectedException = true
-                    HttpStatusCode.InternalServerError
-                }
-            }
-            val message = if (isUnexpectedException) {
-                "The server reported an unexpected error and cannot complete the request."
-            } else {
-                cause.message ?: "Unknown error"
-            }
             call.respond(responseStatus, message)
         }
     }

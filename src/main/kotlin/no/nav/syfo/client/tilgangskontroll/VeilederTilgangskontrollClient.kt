@@ -25,18 +25,20 @@ class VeilederTilgangskontrollClient(
         personident: PersonIdent,
         token: String,
     ): Boolean {
-        val onBehalfOfToken = azureAdClient.getOnBehalfOfToken(
-            scopeClientId = clientEnvironment.clientId,
-            token = token,
-        )?.accessToken ?: throw RuntimeException("Failed to request access to Person: Failed to get OBO token")
+        val onBehalfOfToken =
+            azureAdClient.getOnBehalfOfToken(
+                scopeClientId = clientEnvironment.clientId,
+                token = token,
+            )?.accessToken ?: throw RuntimeException("Failed to request access to Person: Failed to get OBO token")
 
         return try {
-            val response = httpClient.get(tilgangskontrollPersonUrl) {
-                header(HttpHeaders.Authorization, bearerHeader(onBehalfOfToken))
-                header(NAV_PERSONIDENT_HEADER, personident.value)
-                header(NAV_CALL_ID_HEADER, callId)
-                accept(ContentType.Application.Json)
-            }
+            val response =
+                httpClient.get(tilgangskontrollPersonUrl) {
+                    header(HttpHeaders.Authorization, bearerHeader(onBehalfOfToken))
+                    header(NAV_PERSONIDENT_HEADER, personident.value)
+                    header(NAV_CALL_ID_HEADER, callId)
+                    accept(ContentType.Application.Json)
+                }
             response.body<Tilgang>().erGodkjent
         } catch (e: ClientRequestException) {
             if (e.response.status != HttpStatusCode.Forbidden) {
@@ -54,18 +56,20 @@ class VeilederTilgangskontrollClient(
         personident: PersonIdent,
         token: String,
     ): Boolean {
-        val onBehalfOfToken = azureAdClient.getOnBehalfOfToken(
-            scopeClientId = clientEnvironment.clientId,
-            token = token,
-        )?.accessToken ?: throw RuntimeException("Failed to request access to Person: Failed to get OBO token")
+        val onBehalfOfToken =
+            azureAdClient.getOnBehalfOfToken(
+                scopeClientId = clientEnvironment.clientId,
+                token = token,
+            )?.accessToken ?: throw RuntimeException("Failed to request access to Person: Failed to get OBO token")
 
         return try {
-            val response = httpClient.get(tilgangskontrollPopulasjonUrl) {
-                header(HttpHeaders.Authorization, bearerHeader(onBehalfOfToken))
-                header(NAV_PERSONIDENT_HEADER, personident.value)
-                header(NAV_CALL_ID_HEADER, callId)
-                accept(ContentType.Application.Json)
-            }
+            val response =
+                httpClient.get(tilgangskontrollPopulasjonUrl) {
+                    header(HttpHeaders.Authorization, bearerHeader(onBehalfOfToken))
+                    header(NAV_PERSONIDENT_HEADER, personident.value)
+                    header(NAV_CALL_ID_HEADER, callId)
+                    accept(ContentType.Application.Json)
+                }
             response.body<Tilgang>().erGodkjent
         } catch (e: ClientRequestException) {
             if (e.response.status != HttpStatusCode.Forbidden) {

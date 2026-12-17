@@ -11,7 +11,7 @@ import no.nav.syfo.fastlege.exception.FastlegevikarIkkeFunnet
 import no.nav.syfo.util.*
 
 const val SYSTEM_PATH = "/fastlegerest/api/system/v1"
-const val herIdParam = "herid"
+const val HER_ID_PARAM = "herid"
 val authorizedApplicationNameList = listOf("isdialogmelding")
 
 fun Route.registrerFastlegeSystemApi(
@@ -21,44 +21,58 @@ fun Route.registrerFastlegeSystemApi(
     route(SYSTEM_PATH) {
         get("/fastlege/aktiv/personident") {
             val callId = getCallId()
-            val token = getBearerHeader()
-                ?: throw IllegalArgumentException("No Authorization header supplied to system api when getting fastlege, callID=$callId")
-            val requestedPersonIdent = getPersonIdentHeader()?.let { personIdent ->
-                PersonIdent(personIdent)
-            } ?: throw IllegalArgumentException("No PersonIdent supplied")
+            val token =
+                getBearerHeader()
+                    ?: throw IllegalArgumentException(
+                        "No Authorization header supplied to system api when getting fastlege, " +
+                            "callID=$callId",
+                    )
+            val requestedPersonIdent =
+                getPersonIdentHeader()?.let { personIdent ->
+                    PersonIdent(personIdent)
+                } ?: throw IllegalArgumentException("No PersonIdent supplied")
 
             apiConsumerAccessService.validateSystemConsumerApplicationClientId(
                 authorizedApplicationNameList = authorizedApplicationNameList,
                 token = token,
             )
 
-            val fastlege = fastlegeService.hentBrukersFastlege(requestedPersonIdent)
-                ?: throw FastlegeIkkeFunnet()
+            val fastlege =
+                fastlegeService.hentBrukersFastlege(requestedPersonIdent)
+                    ?: throw FastlegeIkkeFunnet()
             call.respond(fastlege)
         }
         get("/fastlege/vikar/personident") {
             val callId = getCallId()
-            val token = getBearerHeader()
-                ?: throw IllegalArgumentException("No Authorization header supplied to system api when getting vikar, callID=$callId")
-            val requestedPersonIdent = getPersonIdentHeader()?.let { personIdent ->
-                PersonIdent(personIdent)
-            } ?: throw IllegalArgumentException("No PersonIdent supplied")
+            val token =
+                getBearerHeader()
+                    ?: throw IllegalArgumentException("No Authorization header supplied to system api when getting vikar, callID=$callId")
+            val requestedPersonIdent =
+                getPersonIdentHeader()?.let { personIdent ->
+                    PersonIdent(personIdent)
+                } ?: throw IllegalArgumentException("No PersonIdent supplied")
 
             apiConsumerAccessService.validateSystemConsumerApplicationClientId(
                 authorizedApplicationNameList = authorizedApplicationNameList,
                 token = token,
             )
 
-            val vikar = fastlegeService.hentBrukersFastlegevikar(requestedPersonIdent)
-                ?: throw FastlegevikarIkkeFunnet()
+            val vikar =
+                fastlegeService.hentBrukersFastlegevikar(requestedPersonIdent)
+                    ?: throw FastlegevikarIkkeFunnet()
             call.respond(vikar)
         }
-        get("/{$herIdParam}/behandlere") {
+        get("/{$HER_ID_PARAM}/behandlere") {
             val callId = getCallId()
-            val token = getBearerHeader()
-                ?: throw IllegalArgumentException("No Authorization header supplied to system api when getting behandlere, callID=$callId")
-            val kontorHerId = this.call.parameters[herIdParam]?.toInt()
-                ?: throw IllegalArgumentException("No herId supplied")
+            val token =
+                getBearerHeader()
+                    ?: throw IllegalArgumentException(
+                        "No Authorization header supplied to system api when getting behandlere, " +
+                            "callID=$callId",
+                    )
+            val kontorHerId =
+                this.call.parameters[HER_ID_PARAM]?.toInt()
+                    ?: throw IllegalArgumentException("No herId supplied")
 
             apiConsumerAccessService.validateSystemConsumerApplicationClientId(
                 authorizedApplicationNameList = authorizedApplicationNameList,

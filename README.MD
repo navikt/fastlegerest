@@ -18,7 +18,7 @@ Fastlegerest er en backend-app som tilbyr et rest-api for oppslag av arbeidstake
 
 #### Requirements
 
-* JDK 21
+* JDK 25
 
 ### Build
 
